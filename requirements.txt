@@ -1,0 +1,26 @@
+# FibmillR Dependencies
+
+# Deep Learning
+ultralytics>=8.0.0
+
+# Cryo-EM File Formats
+mrcfile>=1.4.3
+
+# Data Processing
+numpy>=1.24.0
+pandas>=2.0.0
+Pillow>=9.5.0
+tqdm>=4.65.0
+
+# Image Processing
+opencv-python>=4.7.0
+shapely>=2.0.0
+
+# GPU Support
+# For CUDA 11.8 (most common on HPC):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+#
+# For CUDA 12.1:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#
+# See https://pytorch.org/get-started/locally/ for other versions

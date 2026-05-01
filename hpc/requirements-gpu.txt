@@ -1,0 +1,22 @@
+# FibmillR GPU Dependencies for HPC
+#
+# Install with:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+#   pip install -r requirements-gpu.txt
+#
+# Note: PyTorch must be installed FIRST with the correct CUDA version
+# Check https://pytorch.org/get-started/locally/ for your CUDA version
+#
+
+# Core (same as requirements.txt)
+ultralytics>=8.0.0
+mrcfile>=1.4.3
+numpy>=1.24.0
+pandas>=2.0.0
+Pillow>=9.5.0
+tqdm>=4.65.0
+opencv-python>=4.7.0
+shapely>=2.0.0
+
+# Note: torch and torchvision should be installed separately
+# with the correct CUDA version before installing this file

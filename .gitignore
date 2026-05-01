@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# Build outputs (CMake + bundled Python venv)
+build/
+
+# Local Claude/IDE state
+.claude/
+
+# Training/inference artifacts
+runs/
+dataset/
+
+# YOLO autosaves
+*.pt.bak
+yolov8n.pt.lock
