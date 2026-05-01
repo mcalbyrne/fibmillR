@@ -24,3 +24,6 @@ dataset/
 # YOLO autosaves
 *.pt.bak
 yolov8n.pt.lock
+
+# Generated wiki HTML (rebuild from wiki/pages/ via wiki/build_wiki.py)
+wiki/html/
