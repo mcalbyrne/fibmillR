@@ -1125,9 +1125,30 @@ void MainWindow::onDetectWithModel()
             boxes.append(QRectF(x1, y1, x2 - x1, y2 - y1));
             widths.append(x2 - x1);
             heights.append(y2 - y1);
-            selections.append(false);
+            selections.append(sq["selected"].toBool(false));
         }
     }
+
+    // Drop detections whose centers fall outside the millable zone.
+    int rawDetections = boxes.size();
+    {
+        QVector<QRectF> kept;
+        QVector<bool>   keptSel;
+        QVector<double> keptW, keptH;
+        for (int i = 0; i < boxes.size(); ++i) {
+            if (m_squareViewer->isInMillableZone(boxes[i])) {
+                kept.append(boxes[i]);
+                keptSel.append(selections[i]);
+                keptW.append(widths[i]);
+                keptH.append(heights[i]);
+            }
+        }
+        boxes      = kept;
+        selections = keptSel;
+        widths     = keptW;
+        heights    = keptH;
+    }
+    int filteredOut = rawDetections - boxes.size();
 
     // Normalize all squares to median size
     if (!widths.isEmpty()) {
@@ -1152,19 +1173,47 @@ void MainWindow::onDetectWithModel()
     // Keep user's current grid settings - don't override with detected values
     // Only update the squares, preserve center, radius, rotation, offset
 
-    m_squareViewer->setSquares(boxes, selections);
-
-    updateSelectionStats();
-
     int goodCount = std::count(selections.begin(), selections.end(), true);
-    int badCount = selections.size() - goodCount;
+    int badCount  = selections.size() - goodCount;
 
-    QMessageBox::information(this, "Detection Complete",
-        QString("Detected %1 grid squares:\n"
-                "  Good (milling targets): %2\n"
-                "  Bad: %3\n\n"
-                "You can now adjust the selections by clicking on squares.")
-        .arg(boxes.size()).arg(goodCount).arg(badCount));
+    // Ask the user which detections to load.
+    QString prompt = QString("Detected %1 grid squares inside the millable zone:\n"
+                             "  Good (milling targets): %2\n"
+                             "  Bad: %3\n")
+                     .arg(boxes.size()).arg(goodCount).arg(badCount);
+    if (filteredOut > 0) {
+        prompt += QString("\n%1 detection%2 outside the millable zone %3 hidden.\n")
+                  .arg(filteredOut)
+                  .arg(filteredOut == 1 ? "" : "s")
+                  .arg(filteredOut == 1 ? "was" : "were");
+    }
+    prompt += "\nWhich would you like to show?";
+
+    QMessageBox choice(this);
+    choice.setIcon(QMessageBox::Question);
+    choice.setWindowTitle("Detection Complete");
+    choice.setText(prompt);
+    QPushButton *bothBtn = choice.addButton("Show good and bad", QMessageBox::AcceptRole);
+    QPushButton *goodBtn = choice.addButton("Show only good",    QMessageBox::ActionRole);
+    choice.setDefaultButton(bothBtn);
+    choice.exec();
+
+    if (choice.clickedButton() == goodBtn) {
+        QVector<QRectF> kept;
+        QVector<bool>   keptSel;
+        for (int i = 0; i < boxes.size(); ++i) {
+            if (selections[i]) {
+                kept.append(boxes[i]);
+                keptSel.append(true);
+            }
+        }
+        boxes      = kept;
+        selections = keptSel;
+        badCount   = 0;
+    }
+
+    m_squareViewer->setSquares(boxes, selections);
+    updateSelectionStats();
 
     // Clean up temp directory
     QDir(outputDir).removeRecursively();

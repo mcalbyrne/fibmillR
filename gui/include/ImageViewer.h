@@ -97,6 +97,10 @@ public:
     void setLocalRotation(bool local) { m_localRotation = local; }
     bool isLocalRotation() const { return m_localRotation; }
 
+    // Returns true if the square's center lies inside the millable circle
+    // (or, if no millable radius is set, inside the grid-edge radius).
+    bool isInMillableZone(const QRectF &rect) const;
+
     // Overlay operations - polygon based (legacy)
     void setOverlayPolygons(const QVector<QVector<QPointF>> &polygons,
                            const QVector<float> &confidences);
@@ -175,7 +179,6 @@ private:
 
     // Hit testing
     int findSquareAt(const QPointF &imagePos) const;
-    bool isInMillableZone(const QRectF &rect) const;
     InteractionMode hitTestOverlay(const QPointF &imagePos) const;
     int hitTestGridFinder(const QPointF &imagePos) const;  // 0=none, 1=sq1, 2=sq2, 3=rotation, 4=resize
 
